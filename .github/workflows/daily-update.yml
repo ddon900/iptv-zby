@@ -37,15 +37,25 @@ jobs:
 
       - name: 🔁 Sync to Gitee
         run: |
-          FILES="update_sources.py zb.m3u zb.txt .gitignore"
-          for f in $FILES; do
-            SHA=$(curl -s "https://gitee.com/api/v5/repos/ddon900/zby/contents/$f?access_token=${{ secrets.GITEE_TOKEN }}" | python3 -c "import sys,json; print(json.load(sys.stdin).get('sha',''))" 2>/dev/null || echo "")
-            B64=$(base64 -w0 "$f")
-            BODY="{"message":"sync: $f from GitHub","content":"$B64","branch":"master""
-            if [ -n "$SHA" ]; then BODY="$BODY,"sha":"$SHA""; fi
-            BODY="$BODY}"
-            curl -s -X PUT "https://gitee.com/api/v5/repos/ddon900/zby/contents/$f?access_token=${{ secrets.GITEE_TOKEN }}"               -H "Content-Type: application/json" -d "$BODY" > /dev/null && echo "✅ $f" || echo "❌ $f"
-          done
+          python -c "
+          import base64, os, requests, sys
+          token = os.environ['GITEE_TOKEN']
+          api = 'https://gitee.com/api/v5/repos/ddon900/zby/contents'
+          files = ['update_sources.py', 'zb.m3u', 'zb.txt', '.gitignore']
+          for fname in files:
+              content = open(fname, 'rb').read()
+              b64 = base64.b64encode(content).decode()
+              sha = ''
+              try:
+                  r = requests.get(f'{api}/{fname}', params={'access_token': token}, timeout=10, verify=False)
+                  if r.status_code == 200:
+                      sha = r.json().get('sha', '')
+              except: pass
+              body = {'message': f'sync: {fname}', 'content': b64, 'branch': 'master'}
+              if sha: body['sha'] = sha
+              r = requests.put(f'{api}/{fname}', params={'access_token': token}, json=body, timeout=10, verify=False)
+              print(f'  {'✅' if r.status_code in (200,201) else '❌'} {fname} -> {r.status_code}')
+          "
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
 
