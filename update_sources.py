@@ -152,22 +152,16 @@ def write_m3u(cctv_group, weishi_list):
 
 
 def write_txt(cctv_group, weishi_list):
-    """输出 zb.txt（带分类：# 分组名 然后 名称,URL）"""
+    """输出 zb.txt（标准 #genre# 格式，TVBox/DIYP/HDP 通用）"""
     lines = []
-    tz = timezone(timedelta(hours=8))
-    now = datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S")
-    lines.append(f"# zb 直播源 · 更新 {now} · 共 {len(cctv_group)+len(weishi_list)} 台")
-    lines.append(f"# 来源: https://freetv.us.ci")
-    lines.append("")
-    lines.append(f"# 央视（{len(cctv_group)} 台）")
+    lines.append(f"🇨🇳｜央视卫视,#genre#")
     for ch in cctv_group:
         lines.append(f"{ch['name']},{ch['url']}")
-    lines.append("")
-    lines.append(f"# 卫视（{len(weishi_list)} 台）")
+    lines.append(f"📡卫视频道,#genre#")
     for ch in weishi_list:
         lines.append(f"{ch['name']},{ch['url']}")
     TXT_OUT.write_text("\n".join(lines), encoding="utf-8")
-    print(f"[4/4] 已生成: {TXT_OUT}（带分类）")
+    print(f"[4/4] 已生成: {TXT_OUT}（#genre# 分类格式）")
 
 
 def main():
