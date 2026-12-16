@@ -1,8 +1,8 @@
 name: Daily IPTV Update
 
 on:
+  # 北京时间每天 07:10 = UTC 23:10（前一天）
   schedule:
-    # 北京时间每天 07:10 = UTC 23:10（前一天）
     - cron: "10 23 * * *"
   # 手动触发
   workflow_dispatch:
@@ -28,12 +28,26 @@ jobs:
       - name: 🔄 Run update script
         run: python update_sources.py
 
-      - name: 📝 Commit & Push
+      - name: 📝 Commit & Push to GitHub
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f zb.m3u zb.txt
           git diff --cached --quiet || (git commit -m "🤖 auto-update: $(date '+%Y-%m-%d')" && git push origin HEAD)
+
+      - name: 🔁 Sync to Gitee
+        run: |
+          FILES="update_sources.py zb.m3u zb.txt .gitignore"
+          for f in $FILES; do
+            SHA=$(curl -s "https://gitee.com/api/v5/repos/ddon900/zby/contents/$f?access_token=${{ secrets.GITEE_TOKEN }}" | python3 -c "import sys,json; print(json.load(sys.stdin).get('sha',''))" 2>/dev/null || echo "")
+            B64=$(base64 -w0 "$f")
+            BODY="{"message":"sync: $f from GitHub","content":"$B64","branch":"master""
+            if [ -n "$SHA" ]; then BODY="$BODY,"sha":"$SHA""; fi
+            BODY="$BODY}"
+            curl -s -X PUT "https://gitee.com/api/v5/repos/ddon900/zby/contents/$f?access_token=${{ secrets.GITEE_TOKEN }}"               -H "Content-Type: application/json" -d "$BODY" > /dev/null && echo "✅ $f" || echo "❌ $f"
+          done
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
 
       - name: 📤 Upload Artifacts
         if: always()
