@@ -1,65 +1,143 @@
 name: Daily IPTV Update
 
 on:
-  # 北京时间每天 07:10 = UTC 23:10（前一天）
+  # 北京时间每天 07:10 = UTC 前一天 23:10
+  # GitHub 定时任务不保证准点，高峰期可能排队延迟
   schedule:
     - cron: "10 23 * * *"
-  # 手动触发
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: iptv-update-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: 📥 Checkout
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: 🐍 Setup Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: 📦 Install deps
-        run: pip install requests pypinyin
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pypinyin
 
-      - name: 🔄 Run update script
+      - name: Generate zb.m3u and zb.txt
         run: python update_sources.py
 
-      - name: 📝 Commit & Push to GitHub
+      - name: Verify generated files
+        run: |
+          test -s zb.m3u
+          test -s zb.txt
+          grep -q '^🇨🇳｜央视卫视,#genre#$' zb.txt
+          grep -q '^📡卫视频道,#genre#$' zb.txt
+          echo "TXT lines: $(wc -l < zb.txt), M3U lines: $(wc -l < zb.m3u)"
+
+      - name: Commit and push to GitHub
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f zb.m3u zb.txt
-          git diff --cached --quiet || (git commit -m "🤖 auto-update: $(date '+%Y-%m-%d')" && git push origin HEAD)
+          if git diff --cached --quiet; then
+            echo "No output changes; skip GitHub commit."
+          else
+            NOW_BJ=$(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M')
+            git commit -m "auto-update: ${NOW_BJ} (Asia/Shanghai)"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
-      - name: 🔁 Sync to Gitee
-        run: |
-          python -c "
-          import base64, os, requests, sys
-          token = os.environ['GITEE_TOKEN']
-          api = 'https://gitee.com/api/v5/repos/ddon900/zby/contents'
-          files = ['update_sources.py', 'zb.m3u', 'zb.txt', '.gitignore']
-          for fname in files:
-              content = open(fname, 'rb').read()
-              b64 = base64.b64encode(content).decode()
-              sha = ''
-              try:
-                  r = requests.get(f'{api}/{fname}', params={'access_token': token}, timeout=10, verify=False)
-                  if r.status_code == 200:
-                      sha = r.json().get('sha', '')
-              except: pass
-              body = {'message': f'sync: {fname}', 'content': b64, 'branch': 'master'}
-              if sha: body['sha'] = sha
-              r = requests.put(f'{api}/{fname}', params={'access_token': token}, json=body, timeout=10, verify=False)
-              print(f'  {'✅' if r.status_code in (200,201) else '❌'} {fname} -> {r.status_code}')
-          "
+      - name: Sync files to Gitee
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          python - <<'PY'
+          import base64
+          import os
+          import time
+          import requests
 
-      - name: 📤 Upload Artifacts
+          token = os.environ.get("GITEE_TOKEN", "").strip()
+          if not token:
+              raise SystemExit("GITEE_TOKEN secret is missing")
+
+          api = "https://gitee.com/api/v5/repos/ddon900/zby/contents"
+          files = ["update_sources.py", "zb.m3u", "zb.txt"]
+          session = requests.Session()
+
+          def request(method, url, **kwargs):
+              last_error = None
+              for attempt in range(1, 4):
+                  try:
+                      response = session.request(method, url, timeout=40, **kwargs)
+                      if response.status_code >= 500 and attempt < 3:
+                          time.sleep(attempt * 3)
+                          continue
+                      return response
+                  except requests.RequestException as exc:
+                      last_error = exc
+                      if attempt < 3:
+                          time.sleep(attempt * 3)
+              if last_error:
+                  raise last_error
+              return response
+
+          failures = []
+          for name in files:
+              data = open(name, "rb").read()
+              get_response = request(
+                  "GET", f"{api}/{name}", params={"access_token": token, "ref": "master"}
+              )
+
+              sha = None
+              if get_response.status_code == 200:
+                  remote = get_response.json()
+                  sha = remote.get("sha")
+                  try:
+                      remote_data = base64.b64decode(remote.get("content", ""))
+                      if remote_data == data:
+                          print(f"SKIP {name}: identical on Gitee")
+                          continue
+                  except Exception:
+                      pass
+              elif get_response.status_code != 404:
+                  failures.append(
+                      f"{name}: GET {get_response.status_code} {get_response.text[:200]}"
+                  )
+                  continue
+
+              payload = {
+                  "access_token": token,
+                  "message": f"sync: {name}",
+                  "content": base64.b64encode(data).decode("ascii"),
+                  "branch": "master",
+              }
+              if sha:
+                  payload["sha"] = sha
+
+              put_response = request("PUT", f"{api}/{name}", json=payload)
+              if put_response.status_code in (200, 201):
+                  print(f"OK   {name}: {put_response.status_code}")
+              else:
+                  failures.append(
+                      f"{name}: PUT {put_response.status_code} {put_response.text[:300]}"
+                  )
+
+          if failures:
+              raise SystemExit("Gitee sync failed:\n" + "\n".join(failures))
+          print("Gitee sync completed and all API responses were successful.")
+          PY
+
+      - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -67,3 +145,4 @@ jobs:
           path: |
             zb.m3u
             zb.txt
+          if-no-files-found: error
