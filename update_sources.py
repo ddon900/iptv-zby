@@ -28,8 +28,8 @@ M3U_OUT = OUTPUT_DIR / "zb.m3u"
 TXT_OUT = OUTPUT_DIR / "zb.txt"
 
 # ---------- 正则 ----------
-CCTV_RE = re.compile(r"^CCTV-(\d+)")          # CCTV-1 ~ CCTV-17
-CCTV5PLUS_RE = re.compile(r"CCTV-?5\+", re.I)  # CCTV5+ / CCTV-5+
+CCTV_RE = re.compile(r"^CCTV[-\s]*(\d+)")     # CCTV-1 / CCTV1 ~ CCTV-17
+CCTV5PLUS_RE = re.compile(r"CCTV[-\s]*5\s*\+", re.I)  # CCTV5+ / CCTV-5+
 WEISHI_RE = re.compile(r"卫视")
 
 # CCTV 1-17 固定顺序（编号）
@@ -73,17 +73,17 @@ def classify(channels):
             continue
         name = item["name"]
 
+        # CCTV5+ 必须先于 CCTV-5 判断，否则会被当成 CCTV-5
+        if CCTV5PLUS_RE.search(name):
+            cctv5plus = item
+            continue
+
         # CCTV-1 ~ CCTV-17
         m = CCTV_RE.match(name)
         if m:
             num = int(m.group(1))
             if 1 <= num <= 17:
                 cctv_main[num] = item
-            continue
-
-        # CCTV5+
-        if CCTV5PLUS_RE.search(name):
-            cctv5plus = item
             continue
 
         # CHC 三个电影
@@ -120,15 +120,17 @@ def classify(channels):
     return cctv_group, weishi_list
 
 
-def write_m3u(cctv_group, weishi_list):
+def beijing_now():
+    return datetime.now(timezone(timedelta(hours=8)))
+
+
+def write_m3u(cctv_group, weishi_list, now_text):
     """输出 zb.m3u"""
-    tz = timezone(timedelta(hours=8))
-    now = datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S")
     epg = 'x-tvg-url="https://epg.112114.xyz/pp.xml" url-tvg="https://epg.112114.xyz/pp.xml"'
 
     lines = [
         f"#EXTM3U {epg}",
-        f"# zb 直播源 · 更新 {now} · 来源 freetv.us.ci",
+        f"# zb 直播源 · 更新 {now_text} · 来源 freetv.us.ci",
         f"# CCTV {len(cctv_group)} 台 + 卫视 {len(weishi_list)} 台 = {len(cctv_group)+len(weishi_list)} 台",
         "#",
     ]
@@ -151,10 +153,10 @@ def write_m3u(cctv_group, weishi_list):
     print(f"[3/4] 已生成: {M3U_OUT} ({len(cctv_group)+len(weishi_list)} 台)")
 
 
-def write_txt(cctv_group, weishi_list):
+def write_txt(cctv_group, weishi_list, now_text):
     """输出 zb.txt（标准 #genre# 格式，TVBox/DIYP/HDP 通用）"""
-    lines = []
-    lines.append(f"🇨🇳｜央视卫视,#genre#")
+    lines = [f"# 更新时间（北京时间）: {now_text}"]
+    lines.append("🇨🇳｜央视卫视,#genre#")
     for ch in cctv_group:
         lines.append(f"{ch['name']},{ch['url']}")
     lines.append(f"📡卫视频道,#genre#")
@@ -168,8 +170,9 @@ def main():
     try:
         raw = fetch()
         cctv_group, weishi_list = classify(raw.get("channels", []))
-        write_m3u(cctv_group, weishi_list)
-        write_txt(cctv_group, weishi_list)
+        now_text = beijing_now().strftime("%Y-%m-%d %H:%M:%S")
+        write_m3u(cctv_group, weishi_list, now_text)
+        write_txt(cctv_group, weishi_list, now_text)
         print("\n✅ 完成")
     except Exception as e:
         print(f"\n❌ 失败: {e}")
