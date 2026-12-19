@@ -1,4 +1,4 @@
-# 更新时间（北京时间）: 2026-12-18 10:16:01
+# 更新时间（北京时间）: 2026-12-19 10:05:52
 🇨🇳｜央视卫视,#genre#
 CCTV-1 综合,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8
 CCTV-2 财经,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8
