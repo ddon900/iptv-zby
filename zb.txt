@@ -1,9 +1,9 @@
-# 更新时间（北京时间）: 2026-12-22 11:54:29
+# 更新时间（北京时间）: 2026-12-23 11:18:51
 🇨🇳｜央视卫视,#genre#
 CCTV-1 综合,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-1-HQ/G_CCTV-1-HQ.m3u8
 CCTV-2 财经,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8
 CCTV-3 综艺,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-3-HQ/G_CCTV-3-HQ.m3u8
-CCTV-4 美洲,http://43.143.123.112:8168/migu/migu.php?uid=13600944913&ukey=123456&pid=608807416
+CCTV-4 中文国际,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-4-HQ/G_CCTV-4-HQ.m3u8
 CCTV-5 体育,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-5-HQ/G_CCTV-5-HQ.m3u8
 CCTV-6 电影,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-6-HQ/G_CCTV-6-HQ.m3u8
 CCTV-7 国防军事,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-7-HQ/G_CCTV-7-HQ.m3u8
@@ -20,12 +20,12 @@ CCTV-17 农业农村,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-17-H
 CCTV-5+ 体育赛事,http://120.198.84.146:9901/tsfile/live/1005_1.m3u8
 CHC家庭影院,http://120.238.94.82:9901/tsfile/live/1051_1.m3u8?key=txiptv&playlive=1&authid=0
 CHC动作电影,http://120.238.94.82:9901/tsfile/live/1052_1.m3u8?key=txiptv&playlive=1&authid=0
+CHC影迷电影,http://38.75.136.137:98/gslb/dsdqpub/chchd.m3u8?auth=testpub
 📡卫视频道,#genre#
 安徽卫视,http://221.226.51.220:50081/newlive/live/hls/36/live.m3u8
 北京卫视,http://120.198.84.146:9901/tsfile/live/1063_1.m3u8
 兵团卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_BINGTUAN/G_BINGTUAN.m3u8
 重庆卫视,http://120.198.84.146:9901/tsfile/live/1058_1.m3u8
-大湾区卫视,http://43.143.123.112:8168/migu/migu.php?uid=13600944913&ukey=123456&pid=608917627
 东方卫视4K,https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
 东南卫视,http://120.238.84.45:9901/tsfile/live/1065_1.m3u8?key=txiptv&playlive=1&authid=0
 甘肃卫视,https://live.gstv.com.cn/live/oxfhvoy.m3u8
@@ -56,4 +56,3 @@ CHC动作电影,http://120.238.94.82:9901/tsfile/live/1052_1.m3u8?key=txiptv&pla
 延边卫视,https://stream2.jlntv.cn/jlyb/sd/live.m3u8
 云南卫视,http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_YUNNAN-HQ/G_YUNNAN-HQ.m3u8
 浙江卫视,https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8
-中国农林卫视,http://43.143.123.112:8168/migu/migu.php?uid=13600944913&ukey=123456&pid=956904896
