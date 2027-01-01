@@ -1,5 +1,5 @@
 #EXTM3U x-tvg-url="https://epg.112114.xyz/pp.xml" url-tvg="https://epg.112114.xyz/pp.xml"
-# zb 直播源 · 更新 2026-12-31 11:41:14 · 来源 freetv.us.ci
+# zb 直播源 · 更新 2027-01-01 11:46:58 · 来源 freetv.us.ci
 # CCTV 21 台 + 卫视 39 台 = 60 台
 #
 #EXTINF:-1 tvg-id="CCTV-1 综合" tvg-name="CCTV-1 综合" tvg-logo="https://img.freetv.us.ci/CCTV-1%E7%BB%BC%E5%90%88.png" group-title="央视",CCTV-1 综合
@@ -13,7 +13,7 @@ http://43.143.123.112:8168/migu/migu.php?uid=13600944913&ukey=123456&pid=6088074
 #EXTINF:-1 tvg-id="CCTV-5 体育" tvg-name="CCTV-5 体育" tvg-logo="https://img.freetv.us.ci/CCTV-5%E4%BD%93%E8%82%B2.png" group-title="央视",CCTV-5 体育
 http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-5-HQ/G_CCTV-5-HQ.m3u8
 #EXTINF:-1 tvg-id="CCTV-6 电影" tvg-name="CCTV-6 电影" tvg-logo="https://img.freetv.us.ci/CCTV-6%E7%94%B5%E5%BD%B1.png" group-title="央视",CCTV-6 电影
-http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-6-HQ/G_CCTV-6-HQ.m3u8
+https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv6_1/index.m3u8?BR=td
 #EXTINF:-1 tvg-id="CCTV-7 国防军事" tvg-name="CCTV-7 国防军事" tvg-logo="https://img.freetv.us.ci/CCTV-7%E5%9B%BD%E9%98%B2%E5%86%9B%E4%BA%8B.png" group-title="央视",CCTV-7 国防军事
 http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-7-HQ/G_CCTV-7-HQ.m3u8
 #EXTINF:-1 tvg-id="CCTV-8 电视剧" tvg-name="CCTV-8 电视剧" tvg-logo="https://img.freetv.us.ci/CCTV-8%E7%94%B5%E8%A7%86%E5%89%A7.png" group-title="央视",CCTV-8 电视剧
